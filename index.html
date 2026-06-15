@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RYANSH AI ULTRA</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background:#050816;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* Animated Background */
+
+body::before{
+content:'';
+position:absolute;
+width:300%;
+height:300%;
+background:
+radial-gradient(circle,#00ffff22 0%,transparent 15%),
+radial-gradient(circle,#ff00ff22 0%,transparent 20%),
+radial-gradient(circle,#00ff8822 0%,transparent 15%);
+animation:rotateBG 30s linear infinite;
+}
+
+@keyframes rotateBG{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+.container{
+width:95%;
+max-width:1100px;
+height:92vh;
+backdrop-filter:blur(25px);
+background:rgba(255,255,255,.05);
+border:1px solid rgba(255,255,255,.1);
+border-radius:30px;
+overflow:hidden;
+display:flex;
+flex-direction:column;
+box-shadow:
+0 0 50px rgba(0,255,255,.3),
+0 0 100px rgba(255,0,255,.2);
+z-index:10;
+}
+
+.header{
+padding:20px;
+text-align:center;
+border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.header h1{
+font-size:2rem;
+color:white;
+text-shadow:0 0 25px cyan;
+}
+
+.status{
+color:#00ff88;
+font-size:14px;
+}
+
+.chat{
+flex:1;
+overflow-y:auto;
+padding:20px;
+scroll-behavior:smooth;
+}
+
+.chat::-webkit-scrollbar{
+width:5px;
+}
+
+.chat::-webkit-scrollbar-thumb{
+background:cyan;
+border-radius:10px;
+}
+
+.message{
+padding:15px;
+margin-bottom:15px;
+border-radius:18px;
+max-width:80%;
+animation:fade .4s ease;
+word-wrap:break-word;
+}
+
+.user{
+margin-left:auto;
+background:linear-gradient(135deg,#00c6ff,#0072ff);
+color:white;
+}
+
+.bot{
+background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.1);
+color:white;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+.typing{
+display:none;
+padding-left:20px;
+color:#00ffff;
+font-size:14px;
+}
+
+.input-area{
+display:flex;
+padding:20px;
+gap:10px;
+}
+
+input{
+flex:1;
+padding:18px;
+border:none;
+outline:none;
+border-radius:15px;
+background:rgba(255,255,255,.08);
+color:white;
+font-size:16px;
+}
+
+button{
+padding:18px 30px;
+border:none;
+border-radius:15px;
+cursor:pointer;
+background:linear-gradient(135deg,#00ffff,#7b2ff7);
+color:white;
+font-weight:600;
+transition:.3s;
+}
+
+button:hover{
+transform:translateY(-3px);
+box-shadow:0 0 20px cyan;
+}
+
+.glow{
+position:absolute;
+width:200px;
+height:200px;
+background:cyan;
+filter:blur(150px);
+opacity:.2;
+border-radius:50%;
+top:10%;
+left:5%;
+animation:float 10s infinite alternate;
+}
+
+@keyframes float{
+from{
+transform:translateY(0);
+}
+to{
+transform:translateY(150px);
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="glow"></div>
+
+<div class="container">
+
+<div class="header">
+<h1>⚡ RYANSH AI ULTRA</h1>
+<div class="status">● Ollama Connected</div>
+</div>
+
+<div class="chat" id="chat">
+
+<div class="message bot">
+👋 Hello Ryansh! I am your advanced AI assistant.
+</div>
+
+</div>
+
+<div class="typing" id="typing">
+AI is thinking...
+</div>
+
+<div class="input-area">
+
+<input
+id="message"
+placeholder="Ask anything..."
+onkeypress="if(event.key==='Enter')sendMessage()">
+
+<button onclick="sendMessage()">
+Send
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const chat=document.getElementById("chat");
+
+function addMessage(text,type){
+
+const div=document.createElement("div");
+
+div.className=`message ${type}`;
+
+div.innerHTML=text;
+
+chat.appendChild(div);
+
+chat.scrollTop=chat.scrollHeight;
+}
+
+async function sendMessage(){
+
+const input=document.getElementById("message");
+
+const msg=input.value.trim();
+
+if(!msg)return;
+
+addMessage(msg,"user");
+
+input.value="";
+
+document.getElementById("typing").style.display="block";
+
+try{
+
+const res=await fetch("/chat",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+message:msg
+})
+
+});
+
+const data=await res.json();
+
+document.getElementById("typing").style.display="none";
+
+addMessage(data.response,"bot");
+
+}
+catch(err){
+
+document.getElementById("typing").style.display="none";
+
+addMessage("❌ Could not connect to Ollama.","bot");
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
